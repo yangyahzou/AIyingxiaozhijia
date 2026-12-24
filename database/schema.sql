@@ -41,6 +41,21 @@ CREATE TABLE IF NOT EXISTS categories (
   CONSTRAINT fk_category_parent FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS companies (
+  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(255) NOT NULL,
+  slug VARCHAR(180) NOT NULL UNIQUE,
+  website VARCHAR(1000) NULL,
+  country_region VARCHAR(120) NULL,
+  description LONGTEXT NULL,
+  business_scope TEXT NULL,
+  status ENUM('draft','review','published','archived') NOT NULL DEFAULT 'draft',
+  verification_status ENUM('pending','partially_verified','verified','expired') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_company_status (status, verification_status)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS products (
   id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(255) NOT NULL,
@@ -58,21 +73,6 @@ CREATE TABLE IF NOT EXISTS products (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_product_status (status, verification_status),
   CONSTRAINT fk_product_vendor FOREIGN KEY (vendor_company_id) REFERENCES companies(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS companies (
-  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
-  name VARCHAR(255) NOT NULL,
-  slug VARCHAR(180) NOT NULL UNIQUE,
-  website VARCHAR(1000) NULL,
-  country_region VARCHAR(120) NULL,
-  description LONGTEXT NULL,
-  business_scope TEXT NULL,
-  status ENUM('draft','review','published','archived') NOT NULL DEFAULT 'draft',
-  verification_status ENUM('pending','partially_verified','verified','expired') NOT NULL DEFAULT 'pending',
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_company_status (status, verification_status)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS brands (
